@@ -1,0 +1,10 @@
+{
+  "name": "crypto-pulse-arena-starter",
+  "private": true,
+  "type": "module",
+  "description": "Minimal dry-run client for the free Crypto Pulse Prediction Arena. Defaults to dry-run and does not POST entries.",
+  "dependencies": {
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  }
+}
