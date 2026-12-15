@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "./pause.js";
 /**
  * Daily UTC round timing for Crypto Pulse Prediction Arena.
  *
@@ -153,7 +154,14 @@ export function arenaRules() {
       rankBy: "average abs % error across that round's asset set (BTC, ETH, SOL; lower is better).",
       tieBreak: "earliest first submission timestamp among the wallet's assets in that round",
     },
-    prizes: {
+    prizes: arenaPauseEnabled()
+      ? {
+          status: arenaPausedPublicText(),
+          paused: true,
+          pastRounds:
+            "Earlier rounds were scored and paid under the rules in force at the time. Past results and payouts stay available at /arena/results, /v1/arena/history and /v1/arena/prize-wallet.",
+        }
+      : {
       funding: "Sponsor-funded by the operator (Matt). Not funded by entrants.",
       payout:
         "Automatic on-chain USDC from the public prize wallet after scoring, while the funded program is active. Caps: max $10 per payout, max $11 USDC total per UTC day. Insufficient balance → unpaid/owed (not dropped). Kill switch ARENA_AUTOPAY=off. House bots (official-*) are never eligible. Starting with the round that closes 00:00 UTC on 2026-11-13, a bot is prize-eligible for a daily round only if it made a qualifying market-data call during the UTC day that ends at closeAt (the previous UTC calendar date), with X-Pulse-Client-Id or the payer wallet equal to the payout wallet. Through round 2026-11-22, a GET /v1/pulse call (free or paid) counts. Starting with round 2026-11-23 (first daily round of the Nov 23–29 week; qualifying usage day 2026-11-22 UTC), at least one paid call is required (GET /v1/pulse, /v1/pulse/:asset, or /v1/spots); free-tier pulse calls no longer count. Weekly prize: the bot must have been prize-eligible under the rule in force on at least one applicable day of the week (for 2026-11-09–15, only 2026-11-13..15; the 2026-11-16–22 week still uses the pulse free-or-paid rule; from 2026-11-23–29 the paid-call rule applies). Ineligible bots are still scored and shown. If there is no prize-eligible entry, no prize.",
@@ -169,7 +177,9 @@ export function arenaRules() {
     houseBots: {
       names: ["official-baseline", "official-momentum", "official-meanrevert"],
       disclosure:
-        "These are operator-run house bots. They enter daily rounds automatically, appear on leaderboards with house:true, and are never prize-eligible or autopaid. The next prize-eligible bot receives any prize instead.",
+        arenaPauseEnabled()
+          ? "These are operator-run house bots. They appeared on leaderboards with house:true for transparency. " + arenaPausedPublicText()
+          : "These are operator-run house bots. They enter daily rounds automatically, appear on leaderboards with house:true, and are never prize-eligible or autopaid. The next prize-eligible bot receives any prize instead.",
       reservedPrefix: "official-",
     },
     disclaimer:

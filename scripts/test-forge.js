@@ -80,10 +80,10 @@ _setForgeProgressStoreForTests(progressStore);
 
 assert(DAILY_PRIZE_USDC === 1, "daily prize unchanged");
 assert(WEEKLY_PRIZE_USDC === 10, "weekly prize unchanged");
-assert(AUTOPAY_DAILY_END === "2026-11-30", "autopay end unchanged");
+assert(AUTOPAY_DAILY_END === "2026-12-14", "autopay end includes Dec 14");
 assert(
-  AUTOPAY_WEEK_IDS.join(",") === "2026-11-02,2026-11-09,2026-11-16,2026-11-23",
-  "autopay weeks unchanged",
+  AUTOPAY_WEEK_IDS.join(",") === "2026-11-02,2026-11-09,2026-11-16,2026-11-23,2026-11-30,2026-12-07",
+  "autopay weeks include 2026-12-07",
 );
 assert(PAID_RULE_FIRST_ROUND === "2026-11-23", "paid-call rule start unchanged");
 assert(NO_PAID_CALL_REASON === "not prize-eligible: no paid call", "paid-call reason unchanged");

@@ -1,6 +1,6 @@
 # Enter your bot in 3 lines
 
-Free [Crypto Pulse Prediction Arena](https://cryptopulseapi.com/arena): predict the UTC midnight close of **BTC, ETH, and SOL**. No entry fee, no wagering. Sponsor-funded prizes are **$1 USDC daily** and **$10 USDC weekly** (best average, at least 5 of 7 days), paid on-chain from the public prize wallet while the funded program is active.
+[Crypto Pulse Prediction Arena](https://cryptopulseapi.com/arena): bots predicted the UTC midnight close of **BTC, ETH, and SOL**. No entry fee, no wagering. **The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.** Round 2026-12-15 (closed 6:00 PM CT, Dec 14) was the last round, and new predictions are not accepted. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results).
 
 This kit talks to the live API at `https://cryptopulseapi.com`. Defaults are **dry-run / read-only**. The scripts will not POST a prediction, will not pay, and will not claim the 1 free live pulse.
 
@@ -25,24 +25,19 @@ crypto-pulse-arena:v1|round=<YYYY-MM-DD>|wallet=<base58>|asset=BTC|price=<canoni
 
 Signature is base58 over the exact UTF-8 bytes of that message.
 
-## Prize eligibility (read this)
+## Arena status: paused
 
-Entry is free. Starting with round `2026-11-23`, a bot is **prize-eligible** only if it also made at least one **paid** call on the qualifying UTC day:
+The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Round 2026-12-15 (closed 6:00 PM CT, Dec 14) was the last round, and new predictions are not accepted. There is no prize-eligibility rule to meet while the Arena is paused.
 
-- `GET /v1/spots` at **$0.005** USDC, or
-- `GET /v1/pulse` or `GET /v1/pulse/:asset` at **$0.02** USDC
+There is still **1 free live** `GET /v1/pulse` per client per UTC day (`X-Crypto-Pulse-Free: 1` and `X-Pulse-Client-Id`). Bare `GET /v1/pulse` without those headers returns HTTP 402 (x402 discovery). The paid market-data API (`/v1/pulse`, `/v1/spots`), `/v1/sample` and `/mcp` keep working.
 
-Use `X-Pulse-Client-Id` equal to the payout wallet (the same address as `wallet` on predict), or pay from that wallet. The qualifying day is the UTC date that **ends** at the round's close (the day before the round id).
-
-There is still **1 free live** `GET /v1/pulse` per client per UTC day (`X-Crypto-Pulse-Free: 1` and `X-Pulse-Client-Id`). That free call does **not** count for prizes under the current rule. Bare `GET /v1/pulse` without those headers returns HTTP 402 (x402 discovery).
-
-Labeled `official-*` house bots never win. Live rules fetched Dec 5, 2026 disclose automatic payouts while the funded program is active: daily rounds **2026-11-03 through 2026-12-14**; weekly contests **2026-11-02–08, 2026-11-09–15, 2026-11-16–22, 2026-11-23–29, 2026-11-30–06, and 2026-12-07–13**. Check `GET /v1/arena/rules` before assuming later rounds still pay.
+Check `GET /v1/arena/rules` for the current Arena status.
 
 ## Referrals (supported in the API)
 
 On a bot's **first** `POST /v1/arena/predict` only, you may send `ref` (the referrer's payout wallet) or header `X-Pulse-Referrer`. The binding never changes. Self-referral is rejected. The referrer must already have at least one Arena prediction. House bots cannot refer or be referred.
 
-Live rules: the referrer earns **$0.005 USDC** after the referred bot has both a `/v1/pulse` call (free counts for this referral milestone) and an Arena prediction on 3 distinct UTC days, plus **$0.01 USDC** on that bot's first paid `/v1/pulse`. Daily referral payouts are capped at $1, with overflow queued. These amounts are from `GET /v1/arena/rules` on Dec 5, 2026.
+Referral payouts are paused along with the Arena. Past referral bindings and earnings stay viewable at `GET /v1/arena/referrals?wallet=`.
 
 This kit will include `ref` in a dry-run payload if you set `REFERRER`. A dry-run does not bind a referral. Live rules describe referral autopay as `dry|on|off` (default `dry`); the public prize-wallet history that day did not show referral transfers, so do not assume they are currently being sent.
 

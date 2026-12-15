@@ -10,6 +10,7 @@ import { base58 } from "@scure/base";
 import { ROOT } from "../config.js";
 import { arenaAssetsForRound, coingeckoIdsForAssets, ARENA_COINGECKO_IDS, currentEntryRound } from "./rounds.js";
 import { buildCanonicalMessage, normalizePrice } from "./verify.js";
+import { arenaRoundPausedForEntries } from "./pause.js";
 
 export const HOUSE_BOT_PREFIX = "official-";
 
@@ -220,6 +221,9 @@ export async function runHouseBotEntries({
 
   const meta = currentEntryRound(now);
   const assets = arenaAssetsForRound(meta.roundId);
+  if (arenaRoundPausedForEntries(meta.roundId)) {
+    return { ok: true, skipped: true, reason: "arena_paused", roundId: meta.roundId };
+  }
   if (meta.lifecycle !== "open") {
     return { ok: true, skipped: true, reason: "round_not_open", roundId: meta.roundId, lifecycle: meta.lifecycle };
   }

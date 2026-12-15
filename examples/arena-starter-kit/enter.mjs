@@ -69,5 +69,5 @@ for (const asset of assets) {
 console.log("dry-run predict payloads (not sent):");
 console.log(JSON.stringify(payloads, null, 2));
 console.log(
-  `Prize eligibility (from round 2026-11-23): also make a paid GET ${BASE}/v1/spots ($0.005) or ${BASE}/v1/pulse ($0.02) on the qualifying UTC day, with X-Pulse-Client-Id or the payer wallet equal to this payout wallet. The 1 free live pulse/day does not count for prizes.`,
+  `The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. New predictions are not accepted while paused. Past results: ${BASE}/arena/results`,
 );

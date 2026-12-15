@@ -36,16 +36,18 @@ assert(!isValidSolanaPubkey("11111111111111111111111111111111"), "zero wallet re
 // all-1s pubkey is valid length but we only reject all-zero; ok
 
 assert(dailyRoundInAutopayWindow("2026-11-03"), "daily start");
-assert(dailyRoundInAutopayWindow("2026-11-23"), "prior daily end still in");
-assert(dailyRoundInAutopayWindow("2026-11-30"), "daily end");
+assert(dailyRoundInAutopayWindow("2026-11-30"), "prior daily end still in");
+assert(dailyRoundInAutopayWindow("2026-12-07"), "prior daily end still in");
+assert(dailyRoundInAutopayWindow("2026-12-14"), "daily end");
 assert(!dailyRoundInAutopayWindow("2026-11-02"), "nov2 daily out");
-assert(!dailyRoundInAutopayWindow("2026-11-31"), "invalid day out");
-assert(!dailyRoundInAutopayWindow("2026-12-01"), "after daily end out");
+assert(!dailyRoundInAutopayWindow("2026-12-15"), "after daily end out");
 assert(weeklyInAutopayWindow("2026-11-02"), "week1");
 assert(weeklyInAutopayWindow("2026-11-09"), "week2");
 assert(weeklyInAutopayWindow("2026-11-16"), "week3");
 assert(weeklyInAutopayWindow("2026-11-23"), "week4");
-assert(!weeklyInAutopayWindow("2026-11-30"), "week5 out");
+assert(weeklyInAutopayWindow("2026-11-30"), "week5");
+assert(weeklyInAutopayWindow("2026-12-07"), "week6");
+assert(!weeklyInAutopayWindow("2026-12-14"), "week7 out");
 
 // Cap: single > 10
 {

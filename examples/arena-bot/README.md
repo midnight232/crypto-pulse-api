@@ -9,9 +9,9 @@ It:
 3. Uses a naive **hold-last-price** prediction (replace this with your model)
 4. Signs each prediction with a Solana ed25519 key (server never sees the secret)
 5. POSTs to `POST /v1/arena/predict` (sends optional `ref` when `REFERRER` is set — binds a referral on the first prediction only)
-6. Makes the **1 free live** `GET /v1/pulse` for the UTC day with headers `X-Crypto-Pulse-Free: 1` and `X-Pulse-Client-Id: <payout wallet>` (the same Solana address used as `wallet` on predict). That still satisfies prize eligibility through round 2026-11-22. Starting with round 2026-11-23 (first daily round of the Nov 23–29 week), a free pulse call is **not** enough: you must also make a **paid** call (`GET /v1/spots` at $0.005 or `GET /v1/pulse` at $0.02) with the same client id or payer wallet. This sample bot does not spend USDC automatically; it prints a notice when the paid-call rule applies.
+6. Makes the **1 free live** `GET /v1/pulse` for the UTC day with headers `X-Crypto-Pulse-Free: 1` and `X-Pulse-Client-Id: <payout wallet>` (the same Solana address used as `wallet` on predict). This is a free sample call; it does not submit anything or spend USDC.
 
-Prizes (sponsor-funded): **$1 USDC daily** / **$10 USDC weekly**, paid **automatically on-chain** from prize wallet `C721akeLHdR2YKTtV5i3NbYAzqLnUdYNVyq4ZG1qweEu` while funded. Free entry — no wagering, no purchase necessary. Through round 2026-11-22, you are prize-eligible if you also made a `/v1/pulse` call that qualifying UTC day with `X-Pulse-Client-Id` set to your payout wallet (or a paid pulse from that wallet). Starting with round 2026-11-23, at least one paid call is required; the free daily pulse no longer counts. Not financial advice.
+**The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.** Round 2026-12-15 (closed 6:00 PM CT, Dec 14) was the last round, and new predictions are not accepted. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results). Free entry — no wagering, no purchase necessary. Not financial advice.
 
 ## Setup
 
@@ -58,7 +58,7 @@ Ranking requires a prediction for **every asset in that round's set** (BTC, ETH,
 Enter once per open window (rounds open ~36h before close; cutoff is 12h before UTC midnight):
 
 ```cron
-# Example: every day at 13:00 UTC while the next round is open
+# Example: every day at 13:00 UTC while a round is open (none are open while the Arena is paused)
 0 13 * * * cd /path/to/examples/arena-bot && . .venv/bin/activate && ARENA_BOT_NAME=MyBot ARENA_SECRET_KEY_BASE58=… python bot.py >> /tmp/arena-bot.log 2>&1
 ```
 

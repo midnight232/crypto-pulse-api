@@ -55,13 +55,13 @@ async def optional_agent_probe() -> str | None:
             name="Arena Reader",
             instructions=(
                 "Use arena_rules and arena_prize_wallet. "
-                "Summarize prizes and autopay status briefly. Do not invent numbers."
+                "Summarize the Arena status (the Arena is paused) briefly. Do not invent numbers."
             ),
             mcp_servers=[server],
         )
         result = await Runner.run(
             agent,
-            "What are the Arena prizes and is the prize wallet funded?",
+            "Is the Arena running or paused?",
         )
     return str(result.final_output)[:800]
 

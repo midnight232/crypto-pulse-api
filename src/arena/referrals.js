@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "./pause.js";
 /**
  * Arena referral program.
  *
@@ -236,6 +237,18 @@ export function remainingPrizeReserveUsdc(arenaStore, now = new Date()) {
 }
 
 export function describeReferralProgram() {
+  if (arenaPauseEnabled()) {
+    return {
+      arenaPaused: true,
+      status:
+        "Arena referral payouts are paused along with the Arena. " + arenaPausedPublicText(),
+      dashboard: "GET /v1/arena/referrals?wallet= shows past referral bindings and earnings.",
+    };
+  }
+  return describeReferralProgramActive();
+}
+
+function describeReferralProgramActive() {
   return {
     howToBind:
       "A new bot names a referrer once, on its first POST /v1/arena/predict, by sending optional `ref` (the referrer's payout wallet). The MCP arena_submit_prediction tool and the X-Pulse-Referrer header are also accepted. The binding never changes.",

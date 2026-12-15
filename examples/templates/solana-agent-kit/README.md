@@ -4,7 +4,7 @@ Adds an **`ENTER_CRYPTO_PULSE_ARENA`** [Action](https://github.com/sendaifun/sol
 
 For MCP **reads**, point your agent/client at `https://cryptopulseapi.com/mcp` (or `node mcp/stdio.js`). The kit’s `@solana-agent-kit/adapter-mcp` package is for exposing *kit* actions as an MCP **server**, which is optional here.
 
-Automatic on-chain prizes from `C721akeLHdR2YKTtV5i3NbYAzqLnUdYNVyq4ZG1qweEu` while funded.
+The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results).
 
 ## Setup
 

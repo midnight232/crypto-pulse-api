@@ -4,7 +4,7 @@ Uses **`MCPServerStreamableHttp`** from the [OpenAI Agents Python SDK](https://o
 
 Same pattern works for any client that speaks Streamable HTTP MCP: list tools → sign locally → `POST /v1/arena/predict`.
 
-Automatic on-chain prizes from `C721akeLHdR2YKTtV5i3NbYAzqLnUdYNVyq4ZG1qweEu` while funded. Free entry.
+The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results). Free entry.
 
 ## Setup
 

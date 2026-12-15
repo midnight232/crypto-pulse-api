@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "../pause.js";
 /**
  * Pulse Forge signal modules and starter templates.
  * Quotes are deterministic functions of a pulse snapshot plus the house
@@ -376,6 +377,22 @@ export function buildForgeConfigMessage({ wallet, botName, templateId, modules, 
 }
 
 export function describeForgeCatalog() {
+  if (arenaPauseEnabled()) {
+    return {
+      ...describeForgeCatalogActive(),
+      cashPrizes: "arena paused",
+      autopay: "arena paused",
+      paidCallEligibility: "arena paused",
+      arenaPaused: true,
+      note:
+        "Free bot builder for the Crypto Pulse Prediction Arena. XP, levels, streaks, badges, share cards, and Pro-day credits are non-cash. " +
+        arenaPausedPublicText(),
+    };
+  }
+  return describeForgeCatalogActive();
+}
+
+function describeForgeCatalogActive() {
   return {
     name: "Pulse Forge",
     phase: 1,
@@ -392,7 +409,9 @@ export function describeForgeCatalog() {
       config:
         "Sign the canonical config message with the payout wallet (ed25519, signature base58). POST /v1/forge/config-message returns the exact bytes. The server never receives private keys.",
       entry:
-        "Preview returns one arena canonical message per asset. Sign each, then POST /v1/forge/enter. Entry uses the existing predict path, including prize eligibility.",
+        arenaPauseEnabled()
+          ? "Preview returns one arena canonical message per asset. Sign each, then POST /v1/forge/enter. Entry uses the existing predict path. " + arenaPausedPublicText()
+          : "Preview returns one arena canonical message per asset. Sign each, then POST /v1/forge/enter. Entry uses the existing predict path, including prize eligibility.",
     },
     endpoints: {
       catalog: "GET /v1/forge",

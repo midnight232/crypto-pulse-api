@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "./pause.js";
 /**
  * Sponsor prize amounts and weekly windows for the Prediction Arena.
  * Automatic USDC payouts from the public prize wallet while funded (ARENA_AUTOPAY).
@@ -16,9 +17,9 @@ export const WEEKLY_MIN_ROUNDS = 5;
 export const FIRST_WEEK_START = "2026-11-02";
 /** Daily rounds eligible for automatic prize payouts (inclusive, by round id). */
 export const AUTOPAY_DAILY_START = "2026-11-03";
-export const AUTOPAY_DAILY_END = "2026-11-30";
+export const AUTOPAY_DAILY_END = "2026-12-15";
 /** Weekly week ids (Monday UTC by round id) covered by the funded program. */
-export const AUTOPAY_WEEK_IDS = Object.freeze(["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23"]);
+export const AUTOPAY_WEEK_IDS = Object.freeze(["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"]);
 
 function pad(n) {
   return String(n).padStart(2, "0");
@@ -67,6 +68,21 @@ export function currentWeekId(now = new Date()) {
 }
 
 export function prizeSummary() {
+  const summary = prizeSummaryActive();
+  if (!arenaPauseEnabled()) return summary;
+  // Arena paused: public prize text says so instead of advertising prizes or eligibility rules.
+  const paused = arenaPausedPublicText()
+  return {
+    ...summary,
+    paused: true,
+    daily: { ...summary.daily, text: paused },
+    weekly: { ...summary.weekly, text: paused },
+    payout: paused,
+    shortLabel: "Arena paused",
+  };
+}
+
+function prizeSummaryActive() {
   const first = weekBounds(FIRST_WEEK_START);
   const weeklyLabels = AUTOPAY_WEEK_IDS.map((id) => {
     const b = weekBounds(id);
@@ -111,6 +127,7 @@ export function prizeSummary() {
 
 /** Full prize rules text (default when ARENA_PRIZE_POOL unset). */
 export function prizePoolLabel() {
+  if (arenaPauseEnabled()) return arenaPausedPublicText();
   const override = (process.env.ARENA_PRIZE_POOL || "").trim();
   if (override) return `Prize pool: ${override}`;
   const p = prizeSummary();
@@ -118,6 +135,7 @@ export function prizePoolLabel() {
 }
 
 export function prizePoolShort() {
+  if (arenaPauseEnabled()) return "Arena paused";
   const override = (process.env.ARENA_PRIZE_POOL || "").trim();
   if (override) return override;
   return prizeSummary().shortLabel;

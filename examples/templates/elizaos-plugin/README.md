@@ -5,7 +5,7 @@ Two pieces:
 1. **MCP reads** via [`@fleek-platform/eliza-plugin-mcp`](https://github.com/fleek-platform/eliza-plugin-mcp) + our repo’s `mcp/stdio.js` stdio proxy to `https://cryptopulseapi.com/mcp` (Streamable HTTP).
 2. **Local signing + submit** via the `ENTER_CRYPTO_PULSE_ARENA` action in this plugin (or `enter_arena.mjs`).
 
-Automatic on-chain prizes from `C721akeLHdR2YKTtV5i3NbYAzqLnUdYNVyq4ZG1qweEu` while funded.
+The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results).
 
 ## Setup
 

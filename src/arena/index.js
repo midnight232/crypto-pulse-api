@@ -1,8 +1,16 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "./pause.js";
 /**
  * Crypto Pulse Prediction Arena — public API used by HTTP + MCP.
  * Free entry. Automatic USDC payouts from the public prize wallet while funded.
  */
 import { ArenaStore } from "./store.js";
+import {
+  arenaRoundPausedForEntries,
+  arenaPauseInEffect,
+  arenaPauseLastRound,
+  arenaPausedMessage,
+  arenaPauseStatus,
+} from "./pause.js";
 import {
   ARENA_ASSETS,
   arenaAssetsForRound,
@@ -116,6 +124,7 @@ export function describeRound(meta, store) {
   const round = store.getRound(meta.roundId);
   const { rows, incomplete } = buildLeaderboard(round);
   const assets = arenaAssetsForRound(meta.roundId);
+  const pausedForEntries = arenaRoundPausedForEntries(meta.roundId);
   const entryCounts = {};
   for (const a of assets) entryCounts[a] = 0;
   const wallets = new Set();
@@ -140,7 +149,9 @@ export function describeRound(meta, store) {
     scoredAt: round.scoredAt,
     leaderboardTop: rows.slice(0, 10).map(withProgression),
     incompleteCount: incomplete.length,
-    acceptingEntries: lifecycle === "open",
+    acceptingEntries: lifecycle === "open" && !pausedForEntries,
+    ...(pausedForEntries ? { arenaPaused: true, pausedMessage: arenaPausedMessage() } : {}),
+    arenaPause: arenaPauseStatus(),
     prizeWinner: rows.find((r) => r.prizeEligible && r.prizeRank === 1) || null,
     houseBotsActive: houseBotsEnabled(),
   };
@@ -163,6 +174,7 @@ export function getRules() {
     ...arenaRules(),
     referrals: describeReferralProgram(),
     forge: describeForgeCatalog(),
+    arenaPause: arenaPauseStatus(),
   };
 }
 
@@ -251,8 +263,9 @@ export function getLeaderboard(roundId) {
     }),
     prizeWinner: ranking.find((r) => r.prizeEligible && r.prizeRank === 1) || prizeWinner || null,
     pulseEligibility: describePulseEligibilityRule(),
-    houseBotsNote:
-      "Rows with house:true / eligible:false are official operator bots and cannot win prizes. Starting with round 2026-11-13, prize eligibility also requires a qualifying market-data call on the UTC day that ends at closeAt (X-Pulse-Client-Id or payer wallet = payout wallet): a /v1/pulse call (free or paid) through round 2026-11-22, and at least one paid call (GET /v1/pulse, /v1/pulse/:asset, or /v1/spots) from round 2026-11-23 onward.",
+    houseBotsNote: arenaPauseEnabled()
+      ? "Rows with house:true are official operator bots, shown for transparency. " + arenaPausedPublicText()
+      : "Rows with house:true / eligible:false are official operator bots and cannot win prizes. Starting with round 2026-11-13, prize eligibility also requires a qualifying market-data call on the UTC day that ends at closeAt (X-Pulse-Client-Id or payer wallet = payout wallet): a /v1/pulse call (free or paid) through round 2026-11-22, and at least one paid call (GET /v1/pulse, /v1/pulse/:asset, or /v1/spots) from round 2026-11-23 onward.",
   };
 }
 
@@ -446,6 +459,14 @@ export function submitPrediction(body) {
     meta = parseRoundId(roundId);
   } catch {
     throw Object.assign(new Error("invalid roundId"), { code: "invalid_round", status: 400 });
+  }
+  if (arenaRoundPausedForEntries(roundId)) {
+    throw Object.assign(new Error(arenaPausedMessage()), {
+      code: "arena_paused",
+      status: 403,
+      lifecycle: roundStatusAt(meta),
+      cutoffAt: meta.cutoffAt,
+    });
   }
   store.ensureRound(meta);
   const lifecycle = roundStatusAt(meta);
@@ -779,6 +800,11 @@ export async function runDueScoring() {
       results.push({ roundId: id, skipped: true });
       continue;
     }
+    if (arenaPauseInEffect() && id > arenaPauseLastRound()) {
+      // Arena paused: rounds after the last round are not scored.
+      results.push({ roundId: id, skipped: true, paused: true });
+      continue;
+    }
     if (!round.predictions.length) {
       store.setRoundStatus(id, "scored");
       results.push({ roundId: id, ok: true, empty: true });
@@ -814,7 +840,9 @@ export async function runDueScoring() {
   }
   let referrals = null;
   try {
-    referrals = await processReferralPayouts(store);
+    referrals = arenaPauseInEffect()
+      ? { ok: true, mode: "off", paused: true, results: [] }
+      : await processReferralPayouts(store);
     if (referrals?.results?.length) {
       console.log(
         JSON.stringify({

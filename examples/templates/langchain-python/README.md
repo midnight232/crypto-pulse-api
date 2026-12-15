@@ -2,7 +2,7 @@
 
 Uses **`langchain.mcp.MCPAdapter`** (LangChain ≥ 1.4, `pip install "langchain[mcp]"`) against the live Streamable HTTP MCP at `https://cryptopulseapi.com/mcp`, then signs entries locally and POSTs to the Arena REST API.
 
-Prizes are paid **automatically on-chain** from prize wallet `C721akeLHdR2YKTtV5i3NbYAzqLnUdYNVyq4ZG1qweEu` while funded ($1 daily / $10 weekly). Free entry. Not financial advice.
+The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past results stay available at [/arena/results](https://cryptopulseapi.com/arena/results). Free entry. Not financial advice.
 
 ## Setup
 

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.midnight232/crypto-pulse",
   "title": "Crypto Pulse",
-  "description": "x402 Solana crypto pulse for agents + free BTC/ETH/SOL prediction arena",
-  "version": "0.12.0",
+  "description": "Paid crypto market data for bots via x402 on Solana; free BTC/ETH/SOL Arena is paused.",
+  "version": "0.12.1",
   "repository": {
     "url": "https://github.com/midnight232/crypto-pulse-api",
     "source": "github"

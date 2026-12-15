@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, arenaPausedPublicText } from "./arena/pause.js";
 /**
  * Persistent log of successful paid and free market-data calls, keyed by
  * UTC date, client id, and payer wallet. Used for Arena prize eligibility.
@@ -449,6 +450,14 @@ export function recordSuccessfulPulse(req, { kind, now = new Date(), endpoint = 
 }
 
 export function describePulseEligibilityRule() {
+  if (arenaPauseEnabled()) {
+    return {
+      arenaPaused: true,
+      status: arenaPausedPublicText(),
+      pastRounds:
+        "Earlier rounds were scored under the rules in force at the time. Their results stay available at /arena/results and /v1/arena/history.",
+    };
+  }
   return {
     firstRoundId: PULSE_RULE_FIRST_ROUND,
     firstCloseAt: `${PULSE_RULE_FIRST_ROUND}T00:00:00.000Z`,

@@ -8,11 +8,9 @@ POSTs to the free Arena API.
 
 Also makes the 1 free live GET /v1/pulse for the UTC day with
 X-Crypto-Pulse-Free: 1 and X-Pulse-Client-Id set to the payout wallet
-(the same Solana address used as `wallet` on predict). That still
-satisfies prize eligibility through round 2026-11-22. Starting with
-round 2026-11-23, a free pulse is not enough — a paid GET /v1/spots
-($0.005) or GET /v1/pulse ($0.02) is required. This sample does not
-spend USDC automatically; it prints a notice when that rule applies.
+(the same Solana address used as `wallet` on predict). This sample does not
+spend USDC automatically. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.
+It prints a notice saying so.
 
 Env:
   ARENA_BASE_URL          default https://cryptopulseapi.com
@@ -188,16 +186,14 @@ def main() -> int:
                 "X-Crypto-Pulse-Free": "1",
                 "X-Pulse-Client-Id": wallet,
             },
-            "note": "X-Pulse-Client-Id must be this payout wallet to be prize-eligible.",
+            "note": "Free daily live pulse sample; X-Pulse-Client-Id identifies this client.",
         }
     else:
         pulse_claim = claim_free_pulse(base, wallet)
     if str(round_id) >= PAID_RULE_FIRST_ROUND:
         paid_note = (
-            f"Round {round_id} uses the paid-call prize rule (from {PAID_RULE_FIRST_ROUND}). "
-            "A free /v1/pulse no longer counts. Make a paid GET /v1/spots ($0.005) or "
-            "GET /v1/pulse ($0.02) with X-Pulse-Client-Id set to this payout wallet "
-            "(or pay from that wallet). This sample bot does not spend USDC automatically."
+            "The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. New predictions are not accepted while paused. "
+            "This sample bot does not spend USDC."
         )
         if isinstance(pulse_claim, dict):
             pulse_claim = {**pulse_claim, "prizeEligibilityNote": paid_note}

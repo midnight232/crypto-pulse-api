@@ -81,7 +81,7 @@ async def optional_agent_probe(tool_names: list[str]) -> str | None:
                         "role": "user",
                         "content": (
                             "Call arena_rules and arena_prize_wallet. "
-                            "Summarize prizes and whether autopay is on. Be brief."
+                            "Summarize the Arena status (the Arena is paused). Be brief."
                         ),
                     }
                 ]

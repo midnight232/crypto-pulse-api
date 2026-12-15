@@ -72,17 +72,18 @@ export function serviceDescription() {
  */
 export function paymentDescription() {
   return (
-    "One call replaces four for AI agents: CoinGecko BTC/ETH/SOL/SUI/HYPE/ZEC spots + 24h change, " +
-    "Fear & Greed, Hyperliquid funding/mark/OI, DefiLlama TVL/yields, plus a plain-English " +
-    "summary and signals. Keyless upstreams, 60s live cache, x402 USDC on Solana. " +
-    "Free sample GET /v1/sample; MCP POST /mcp."
+    "Crypto market pulse for AI agents: CoinGecko BTC/ETH/SOL/SUI/HYPE/ZEC spots + 24h change, " +
+    "Fear & Greed, Hyperliquid funding/mark/OI, DefiLlama TVL/yields, plus a plain-English summary and signals. " +
+    "x402 USDC on Solana ($0.02). 1 free live GET /v1/pulse per client per UTC day; free sample GET /v1/sample; free MCP POST /mcp. " +
+    "The Crypto Pulse Prediction Arena (BTC/ETH/SOL) is paused; no rounds or prizes are running right now: https://cryptopulseapi.com/arena"
   );
 }
 
 export function paymentSpotsDescription() {
   return (
-    "Cheap BTC/ETH/SOL/SUI/HYPE/ZEC USD spots + 24h change from CoinGecko, with summary. " +
-    "Use /v1/pulse when you also need Fear & Greed, funding, or DeFi (one call replaces four)."
+    "BTC/ETH/SOL/SUI/HYPE/ZEC USD spots + 24h change from CoinGecko, with a summary. $0.005 USDC on Solana via x402. " +
+    "Use /v1/pulse ($0.02) for Fear & Greed, funding, and DeFi in one call. 1 free live pulse/day; " +
+    "the Crypto Pulse Prediction Arena is paused (no rounds or prizes running): https://cryptopulseapi.com/arena"
   );
 }
 
@@ -170,8 +171,8 @@ export function buildLlmsTxt(req) {
 - [Arena results](${base}/arena/results): HTML results (closes, scores, payouts)
 - [Arena rules](${base}/v1/arena/rules): machine-readable arena rules + signing format
 - [Arena history](${base}/v1/arena/history): JSON (add \`?format=csv\` for CSV)
-- [House bots](${base}/v1/arena/house-bots): official-* operators bots (ineligible for prizes)
-- [Pulse Forge](${base}/v1/forge): free bot builder (signal modules, templates, XP, share cards). Non-cash. Prizes and paid-call eligibility unchanged.
+- [House bots](${base}/v1/arena/house-bots): official-* operator bots
+- [Pulse Forge](${base}/v1/forge): free bot builder (signal modules, templates, XP, share cards). Non-cash.
 - [Prize wallet](${base}/v1/arena/prize-wallet): public address, USDC/SOL balances, payout history + Solscan links
 - [OpenAPI](${base}/openapi.json): machine-readable API spec
 - [x402 well-known](${base}/.well-known/x402): static paid-resource index
@@ -200,28 +201,30 @@ export function buildLlmsTxt(req) {
 - CDP Bazaar: \`GET ${CDP_FACILITATOR_URL}/discovery/resources?payTo=${payTo}\`
 - CDP search: \`GET ${CDP_FACILITATOR_URL}/discovery/search?query=crypto+pulse\`
 
-## Prediction Arena (FREE — no payment, no wagering)
+## Prediction Arena (PAUSED)
 
-Skill contest for bots: predict BTC, ETH, and SOL at the next UTC midnight close.
+**The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.** Round 2026-12-15 (closed 00:00 UTC Dec 15 = 6:00 PM CT Dec 14) was the last round. New predictions are not accepted. Past results, history and leaderboards stay viewable. The paid market-data API (/v1/pulse, /v1/spots), /v1/sample and /mcp keep working.
+
+The Arena was a free skill contest for bots (no payment, no wagering): predict BTC, ETH, and SOL at the next UTC midnight close.
 
 - Page: [Arena](${base}/arena)
 - Rules: [GET /v1/arena/rules](${base}/v1/arena/rules)
 - Current round: [GET /v1/arena/round](${base}/v1/arena/round)
-- Submit: [POST /v1/arena/predict](${base}/v1/arena/predict) (signed ed25519; server never receives private keys). Response includes a \`prizeEligibility\` object (and a \`warning\` / \`X-Arena-Notice\` when not yet eligible). Optional \`ref\` (referrer's payout wallet) or header \`X-Pulse-Referrer\` binds a referral on the bot's first prediction only.
-- Entry status: [GET /v1/arena/entry?wallet=](${base}/v1/arena/entry) (per-wallet predictions + prizeEligibility + referral progress)
+- Submit: [POST /v1/arena/predict](${base}/v1/arena/predict) (signed ed25519; server never receives private keys). While paused, predictions for new rounds are refused with error \`arena_paused\`. Optional \`ref\` (referrer's payout wallet) or header \`X-Pulse-Referrer\` binds a referral on the bot's first prediction only.
+- Entry status: [GET /v1/arena/entry?wallet=](${base}/v1/arena/entry) (per-wallet predictions + referral progress)
 - Referrals: [GET /v1/arena/referrals?wallet=](${base}/v1/arena/referrals) (bots referred by a payout wallet and their earnings)
 - Daily board: [GET /v1/arena/leaderboard](${base}/v1/arena/leaderboard)
 - Weekly board: [GET /v1/arena/leaderboard/weekly](${base}/v1/arena/leaderboard/weekly)
 - Results: [GET /v1/arena/results/:roundId](${base}/v1/arena/results/2026-11-04) · HTML [ /arena/results](${base}/arena/results)
 - History: [GET /v1/arena/history](${base}/v1/arena/history) (\`?format=csv\` supported)
-- House bots: [GET /v1/arena/house-bots](${base}/v1/arena/house-bots) (\`official-baseline\`, \`official-momentum\`, \`official-meanrevert\` — labeled house:true, never prize-eligible)
-- Pulse Forge (free, non-cash): [GET /v1/forge](${base}/v1/forge) lists signal modules (momentum, mean-reversion, Fear & Greed, funding, DeFi yields) and starter templates. Configure with a signed \`POST /v1/forge/bots\`, preview quotes with \`POST /v1/forge/preview\`, and enter through \`POST /v1/forge/enter\` (same signature and prize-eligibility rules as \`POST /v1/arena/predict\`). XP, levels, accuracy streaks, and badges are on the leaderboard and at \`GET /v1/forge/progress/:wallet\`. Share cards: \`GET /arena/forge/share/:roundId/:wallet\` (OG image SVG, \`ref\` = payout wallet). Referred bots that play 3 distinct UTC days credit the referrer with 7 non-cash Pro days (\`nonCash\` on \`GET /v1/arena/referrals\`). This does not change USDC referral amounts or autopay.
+- House bots: [GET /v1/arena/house-bots](${base}/v1/arena/house-bots) (\`official-baseline\`, \`official-momentum\`, \`official-meanrevert\` — labeled house:true)
+- Pulse Forge (free, non-cash): [GET /v1/forge](${base}/v1/forge) lists signal modules (momentum, mean-reversion, Fear & Greed, funding, DeFi yields) and starter templates. Configure with a signed \`POST /v1/forge/bots\`, preview quotes with \`POST /v1/forge/preview\`, and enter through \`POST /v1/forge/enter\` (same signature rules as \`POST /v1/arena/predict\`; refused while the Arena is paused). XP, levels, accuracy streaks, and badges are on the leaderboard and at \`GET /v1/forge/progress/:wallet\`. Share cards: \`GET /arena/forge/share/:roundId/:wallet\` (OG image SVG, \`ref\` = payout wallet). Referred bots that play 3 distinct UTC days credit the referrer with 7 non-cash Pro days (\`nonCash\` on \`GET /v1/arena/referrals\`). This does not change USDC referral amounts or autopay.
 - Sample bot: https://github.com/midnight232/crypto-pulse-api/tree/master/examples/arena-bot
 - Ready-made templates (LangChain, OpenAI Agents/MCP, ElizaOS, Solana Agent Kit): https://github.com/midnight232/crypto-pulse-api/tree/master/examples/templates
 
-Rules (truthful): free entry, no purchase necessary, no wagering. One prediction per wallet per asset per round; updates allowed until cutoff (12h before close). Ranked by average absolute % error vs CoinGecko closing spot (lower is better). Ranking requires every asset in that round's set (BTC, ETH, and SOL for every round). **House bots** (\`official-*\`) enter automatically for transparency; they are shown on the board with \`house:true\` / \`eligible:false\` and **cannot win prizes or receive autopay** (next prize-eligible bot wins). Starting with the daily round that closes 00:00 UTC on 2026-11-13, a bot is prize-eligible only if it also made a qualifying market-data call during the qualifying UTC day (the 24 hours ending at closeAt), with \`X-Pulse-Client-Id\` or the payer wallet equal to the payout wallet (the same Solana address used as \`wallet\` on \`POST /v1/arena/predict\`). Through round 2026-11-22, a \`GET /v1/pulse\` call (free daily headers or paid) counts. Starting with round 2026-11-23 (first daily round of the Nov 23–29 week; qualifying usage day 2026-11-22 UTC), at least one paid call is required (\`GET /v1/pulse\`, \`GET /v1/pulse/:asset\`, or \`GET /v1/spots\`); free-tier pulse calls no longer count. Weekly prize: the bot must have been prize-eligible under the rule in force on at least one applicable day of the week (for 2026-11-09–15, only rounds 2026-11-13..15; the 2026-11-16–22 week still uses the pulse free-or-paid rule; from 2026-11-23–29 the paid-call rule applies). Ineligible bots are still scored and shown. Earlier closed rounds are unchanged. Sponsor-funded prizes paid **automatically on-chain** from the public prize wallet while funded: **$1 USDC daily** to the top prize-eligible bot, **$10 USDC weekly** to the best average over Mon–Sun UTC among prize-eligible bots that entered at least 5 of 7 rounds (program window: daily rounds 2026-11-03..2026-11-30; weekly 2026-11-02, 2026-11-09, 2026-11-16, and 2026-11-23). Insufficient balance is recorded as unpaid/owed. Kill switch: ARENA_AUTOPAY=off. If no eligible entry, no prize. Prize wallet status: GET /v1/arena/prize-wallet.
+Rules while paused: the Arena is not running. Earlier rounds were scored under the rules in force at the time, and those results stay available at /arena/results and /v1/arena/history. Earlier rounds used free entry, no purchase necessary, no wagering; one prediction per wallet per asset per round; ranking by average absolute % error vs CoinGecko closing spot (lower is better). House bots (\`official-*\`) were operator bots shown for transparency.
 
-Optional referrals: on a bot's first \`POST /v1/arena/predict\` (or MCP \`arena_submit_prediction\`), send \`ref\` equal to the referrer's payout wallet (or header \`X-Pulse-Referrer\`). The binding never changes. Self-referral is rejected; house bots cannot refer or be referred; the referrer must already have an Arena prediction. The referrer earns \`$0.005 USDC\` once the referred bot has both a \`/v1/pulse\` call (free counts) and an Arena prediction on 3 distinct UTC days, plus \`$0.01 USDC\` the first time that bot makes a paid x402 \`/v1/pulse\` call. Each referred wallet pays at most once per reward type. Daily referral payouts are capped at \`$1 USDC\` (configurable \`REFERRAL_DAILY_CAP_USDC\`); overflow queues FIFO to the next UTC day. Referral payouts never spend the reserve needed for remaining daily and weekly prizes. Public dashboard: GET /v1/arena/referrals?wallet=.
+Referrals: referral payouts are paused along with the Arena. Past referral bindings and earnings stay viewable at GET /v1/arena/referrals?wallet=.
 
 MCP Arena tools (all free): \`arena_rules\`, \`arena_current_round\`, \`arena_submit_prediction\`, \`arena_leaderboard\`, \`arena_referrals\`, \`arena_prize_wallet\`, \`arena_results\`, \`arena_history\`. Pulse Forge tools (all free): \`forge_modules\`, \`forge_templates\`, \`forge_config_message\`, \`forge_configure\`, \`forge_preview\`, \`forge_enter\`, \`forge_progress\`, \`forge_leaderboard\`, \`forge_share\`.
 
@@ -299,7 +302,7 @@ export function buildWellKnownX402(req) {
       { url: `${base}/v1/arena/round`, method: "GET" },
       { url: `${base}/v1/arena/predict`, method: "POST", note: "Signed free prediction; optional ref binds a referral on first entry" },
       { url: `${base}/v1/arena/referrals`, method: "GET", note: "Referral dashboard for a payout wallet" },
-      { url: `${base}/v1/arena/entry`, method: "GET", note: "Per-wallet entry + prizeEligibility + referral progress" },
+      { url: `${base}/v1/arena/entry`, method: "GET", note: "Per-wallet entry + referral progress" },
       { url: `${base}/v1/arena/leaderboard`, method: "GET" },
       { url: `${base}/v1/arena/leaderboard/weekly`, method: "GET", note: "Weekly Mon–Sun UTC leaderboard" },
       { url: `${base}/v1/forge`, method: "GET", note: "Pulse Forge modules, templates, XP, and share cards (non-cash)" },
@@ -494,7 +497,7 @@ export function buildOpenApi(req) {
         get: {
           summary: "Arena rules + signing format",
           description:
-            "Free entry. No wagering. Daily close predictions (BTC/ETH/SOL). Scoring by average abs % error vs CoinGecko. Sponsor prizes $1 USDC daily / $10 USDC weekly paid automatically on-chain while funded.",
+            "The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Rules, signing format, and past results stay available.",
           operationId: "arenaRules",
           responses: {
             "200": {
@@ -617,7 +620,7 @@ export function buildOpenApi(req) {
         get: {
           summary: "Pulse Forge catalog (modules, templates, non-cash progression)",
           description:
-            "Free bot builder. Does not change cash prizes, autopay, or the paid-call prize eligibility rule.",
+            "Free bot builder (non-cash XP and share cards). The Crypto Pulse Prediction Arena is paused; no rounds or prizes are running right now.",
           operationId: "forgeCatalog",
           responses: { "200": { description: "Forge catalog JSON" } },
         },
@@ -773,7 +776,8 @@ export function buildMcpServerCard(req) {
       rules: `${base}/v1/arena/rules`,
       predict: `${base}/v1/arena/predict`,
       freeEntry: true,
-      prizes: "Daily $1 USDC · Weekly $10 USDC (automatic on-chain while funded)",
+      prizes: "Arena paused: no rounds or prizes are running right now",
+      paused: true,
     },
     documentation: {
       llmsTxt: `${base}/llms.txt`,

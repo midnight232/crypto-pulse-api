@@ -465,7 +465,7 @@ app.get("/", (req, res) => {
       leaderboard: `${reqBase}/v1/arena/leaderboard`,
       history: `${reqBase}/v1/arena/history`,
       houseBots: `${reqBase}/v1/arena/house-bots`,
-      note: "Free skill contest for bots. No paid entry. Sponsor prizes paid automatically on-chain from the public prize wallet while funded. official-* house bots are labeled and ineligible for prizes.",
+      note: "The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past results stay available at /arena/results and /v1/arena/history.",
       prizeWallet: `${reqBase}/v1/arena/prize-wallet`,
     },
     docs: {

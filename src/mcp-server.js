@@ -205,7 +205,7 @@ export function createPulseMcpServer(req) {
     "arena_rules",
     {
       description:
-        "FREE Crypto Pulse Prediction Arena rules: daily UTC close predictions (BTC/ETH/SOL), free entry (no purchase necessary), scoring by average abs % error, sponsor-funded prizes paid automatically on-chain from the public prize wallet while funded ($1 daily / $10 weekly). From the 2026-11-13 close through 2026-11-22, prize eligibility requires at least one GET /v1/pulse call (free or paid) on the qualifying UTC day with X-Pulse-Client-Id (or payer wallet) equal to the payout wallet. Starting with round 2026-11-23 (first daily round of the Nov 23–29 week), at least one paid call is required (GET /v1/spots at $0.005 or GET /v1/pulse at $0.02); free-tier pulse calls no longer count. Optional referral program: send ref (the referrer's payout wallet) on your first arena_submit_prediction; referrers earn $0.005 USDC after 3 UTC days of pulse+predict and $0.01 more on the referred bot's first paid /v1/pulse. Includes prize wallet address + recent payouts. Server never handles bot private keys.",
+        "FREE Crypto Pulse Prediction Arena rules and signing format. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Round 2026-12-15 (closed 6:00 PM CT Dec 14) was the last round, and new predictions are not accepted. Past results, history and payout records stay available. Includes the public prize wallet address and recent past payouts. Server never handles bot private keys.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -247,7 +247,7 @@ export function createPulseMcpServer(req) {
     "arena_current_round",
     {
       description:
-        "FREE: current Crypto Pulse Prediction Arena round timing (open/cutoff/close UTC), whether entries are accepted, entry counts, and top of leaderboard (prizeEligible reflects the /v1/pulse rule from round 2026-11-13). No payment.",
+        "FREE: current Crypto Pulse Prediction Arena round timing (open/cutoff/close UTC), whether entries are accepted, entry counts, and top of leaderboard. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. No payment.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -265,7 +265,7 @@ export function createPulseMcpServer(req) {
     "arena_submit_prediction",
     {
       description:
-        "FREE: submit or update a signed price prediction for the current (or given) arena round. Assets are BTC, ETH, and SOL. Pass a pre-signed payload — the server never receives private keys. Sign the canonical message from arena_rules / arena_current_round (ed25519, signature base58). Through round 2026-11-22, also make a GET /v1/pulse that qualifying UTC day with X-Pulse-Client-Id set to this wallet to be prize-eligible (free daily headers still count). From round 2026-11-23, make at least one paid call (GET /v1/spots or GET /v1/pulse) that qualifying UTC day; free-tier pulse calls no longer count. Optional ref (referrer's payout wallet) binds a referral on this bot's first prediction only; the binding never changes. Self-referral and house bots are rejected.",
+        "FREE: submit or update a signed price prediction for an arena round. Assets are BTC, ETH, and SOL. Pass a pre-signed payload — the server never receives private keys. Sign the canonical message from arena_rules / arena_current_round (ed25519, signature base58). The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Predictions for new rounds are refused with error arena_paused.",
       inputSchema: {
         roundId: z.string().describe("Round id YYYY-MM-DD (settlement midnight UTC)"),
         wallet: z.string().describe("Base58 Solana public key"),
@@ -336,7 +336,7 @@ export function createPulseMcpServer(req) {
     "arena_leaderboard",
     {
       description:
-        "FREE: arena leaderboard. Default is the current daily round. Set weekly=true (optional week=Monday YYYY-MM-DD) for the weekly board: best average daily score among prize-eligible bots that entered at least 5 of 7 rounds Mon–Sun UTC and were prize-eligible under the rule in force on at least one applicable day (pulse free-or-paid through the 2026-11-16–22 week; a paid call from the 2026-11-23–29 week onward). Ineligible bots are still scored and shown. Daily #1 prize-eligible bot wins $1 USDC; weekly winner $10 USDC — paid automatically on-chain from the public prize wallet while funded.",
+        "FREE: arena leaderboard. Default is the current daily round. Set weekly=true (optional week=Monday YYYY-MM-DD) for the weekly board. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Past boards stay viewable.",
       inputSchema: {
         round: z.string().optional().describe("Optional daily round id YYYY-MM-DD"),
         weekly: z.boolean().optional().describe("If true, return the weekly leaderboard"),
@@ -360,7 +360,7 @@ export function createPulseMcpServer(req) {
     "arena_results",
     {
       description:
-        "FREE: scored or in-progress Arena round results — CoinGecko closing prices used for scoring, every prediction with abs % error, leaderboard with house:true/eligible flags and ineligibleReason (including 'not prize-eligible: no /v1/pulse call' through 2026-11-22 and 'not prize-eligible: no paid call' from 2026-11-23), prize-eligible winner, and payout status with Solscan tx links when paid.",
+        "FREE: past Arena round results — CoinGecko closing prices used for scoring, every prediction with abs % error, leaderboard with house:true/eligible flags, the round winner, and payout status with Solscan tx links when paid. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.",
       inputSchema: {
         roundId: z.string().optional().describe("Round id YYYY-MM-DD (defaults to current entry round)"),
       },
@@ -402,7 +402,7 @@ export function createPulseMcpServer(req) {
     "forge_modules",
     {
       description:
-        "FREE Pulse Forge signal modules: baseline, momentum, mean-reversion, Fear & Greed, funding fade, and DeFi yields. Quotes use a pulse snapshot and the house strategies. Non-cash. Does not change Arena prizes, autopay, or paid-call eligibility.",
+        "FREE Pulse Forge signal modules: baseline, momentum, mean-reversion, Fear & Greed, funding fade, and DeFi yields. Quotes use a pulse snapshot and the house strategies. Non-cash. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -448,7 +448,7 @@ export function createPulseMcpServer(req) {
     "forge_configure",
     {
       description:
-        "FREE: save a signed Pulse Forge bot for this payout wallet (one config per wallet). Pass the signature from forge_config_message. Does not enter the Arena and does not change prizes.",
+        "FREE: save a signed Pulse Forge bot for this payout wallet (one config per wallet). Pass the signature from forge_config_message. Does not enter the Arena.",
       inputSchema: {
         wallet: z.string(),
         botName: z.string().max(32),
@@ -499,7 +499,7 @@ export function createPulseMcpServer(req) {
     "forge_enter",
     {
       description:
-        "FREE: enter the current Arena round with a saved Pulse Forge bot. Sign each preview message and pass signatures by asset. Uses the existing predict path, so prize eligibility is unchanged. Optional ref binds a referral on the wallet's first prediction only.",
+        "FREE: enter the current Arena round with a saved Pulse Forge bot. Sign each preview message and pass signatures by asset. Uses the existing predict path. The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. Entries are refused while paused.",
       inputSchema: {
         wallet: z.string(),
         roundId: z.string(),
@@ -522,7 +522,7 @@ export function createPulseMcpServer(req) {
     "forge_progress",
     {
       description:
-        "FREE: non-cash XP, level, accuracy streak, and badges for a payout wallet. Separate from prize rankings.",
+        "FREE: non-cash XP, level, accuracy streak, and badges for a payout wallet.",
       inputSchema: {
         wallet: z.string(),
       },
@@ -547,7 +547,7 @@ export function createPulseMcpServer(req) {
     "forge_leaderboard",
     {
       description:
-        "FREE: non-cash Pulse Forge XP leaderboard. Does not change the daily or weekly prize leaderboards.",
+        "FREE: non-cash Pulse Forge XP leaderboard.",
       inputSchema: {
         limit: z.number().int().min(1).max(100).optional(),
       },
@@ -577,7 +577,7 @@ export function createPulseMcpServer(req) {
     "arena_history",
     {
       description:
-        "FREE: recent Arena rounds history (closes, predictions, scores, prize winners, payout status). Optional limit (default 10). For CSV use GET /v1/arena/history?format=csv.",
+        "FREE: recent past Arena rounds history (closes, predictions, scores, winners, payout status). Optional limit (default 10). For CSV use GET /v1/arena/history?format=csv.",
       inputSchema: {
         limit: z.number().int().min(1).max(100).optional(),
       },

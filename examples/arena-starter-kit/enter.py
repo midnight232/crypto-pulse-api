@@ -103,10 +103,8 @@ def main() -> int:
     print("dry-run predict payloads (not sent):")
     print(json.dumps(payloads, indent=2))
     print(
-        "Prize eligibility (from round 2026-11-23): also make a paid GET "
-        f"{BASE}/v1/spots ($0.005) or {BASE}/v1/pulse ($0.02) on the qualifying UTC day, "
-        "with X-Pulse-Client-Id or the payer wallet equal to this payout wallet. "
-        "The 1 free live pulse/day does not count for prizes."
+        "The Crypto Pulse Prediction Arena is paused. No rounds or prizes are running right now. New predictions are not accepted while paused. "
+        f"Past results: {BASE}/arena/results"
     )
     return 0
 
