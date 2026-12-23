@@ -1,3 +1,4 @@
+import { arenaPauseEnabled, ARENA_PAUSED_PUBLIC_TEXT } from "../pause.js";
 /**
  * Shareable Pulse Forge result and streak cards (SVG + HTML OG preview).
  * Referral code on the share link is the player's payout wallet.
@@ -111,7 +112,7 @@ export function renderShareHtml({
 <h1>${esc(heading || title)}</h1>
 <img alt="${esc(title)}" src="${esc(imageUrl)}"/>
 ${rows}
-<p class="muted">Share link includes the referral code. Cash prizes and paid-call eligibility are unchanged. This card does not pay USDC.</p>
+<p class="muted">Share link includes the referral code. ${arenaPauseEnabled() ? `${ARENA_PAUSED_PUBLIC_TEXT} ` : "Cash prizes and paid-call eligibility are unchanged. "}This card does not pay USDC.</p>
 <p><a href="${esc(pageUrl)}">Share link</a></p>
 </main></body></html>`;
 }

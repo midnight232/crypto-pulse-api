@@ -384,6 +384,20 @@ export function prizeEligibilityWarning(info) {
 
 /** Additive: attaches prizeEligibility (and warning when not eligible) without removing existing fields. */
 export function decorateWithPrizeEligibility(body, ctx = {}) {
+  // While the Arena is paused there are no rounds, prizes, or prize-eligibility rule,
+  // so do not attach paid-call requirements or "not prize-eligible" warnings.
+  if (arenaPauseEnabled()) {
+    return {
+      ...body,
+      arenaPaused: true,
+      prizeEligibility: {
+        arenaPaused: true,
+        applicable: false,
+        status: arenaPausedPublicText(),
+        note: "There is no prize-eligibility rule to meet while the Arena is paused.",
+      },
+    };
+  }
   const prizeEligibility = buildPrizeEligibility(ctx);
   const warning = prizeEligibilityWarning(prizeEligibility);
   const out = { ...body, prizeEligibility };

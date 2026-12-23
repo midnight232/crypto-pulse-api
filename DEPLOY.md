@@ -220,7 +220,10 @@ As of Oct 30, 2026 the live droplet settles through **Coinbase CDP** so resource
 - Daily backup (on the Droplet): `/etc/cron.daily/arena-backup` copies `/opt/crypto-pulse-api/data/arena.json`, `/opt/crypto-pulse-api/data/pulse-usage.json` (per-day `/v1/pulse` client ids and payer wallets for prize eligibility), `/opt/crypto-pulse-api/data/referrals.json` (referral bindings and payout queue), and `/opt/crypto-pulse-api/data/free-pulse.json` to `/opt/crypto-pulse-api/data/backups/` (7-day retention).
 
 
-## Pulse-call prize eligibility (v0.8+)
+## Pulse-call prize eligibility (v0.8+) — HISTORICAL, INACTIVE
+
+> **Historical only.** The Crypto Pulse Prediction Arena was paused on Dec 14, 2026 (`ARENA_PAUSED=on`); round 2026-12-15 (closed 6:00 PM CT Dec 14) was the last round. No rounds or cash prizes are running, and there is no active prize-eligibility rule, paid-call or otherwise. The notes below describe the rule that applied to past rounds only.
+
 
 Starting with the daily round that closes **00:00 UTC on 2026-11-13**, a bot is prize-eligible only if it made a qualifying market-data call during the UTC day that ends at that close. Tie the call to the entry by sending `X-Pulse-Client-Id` equal to the payout wallet (the `wallet` on `POST /v1/arena/predict`). Paid x402 calls also count when the payer wallet matches. Usage is stored in `/opt/crypto-pulse-api/data/pulse-usage.json` (included in the daily backup). Do not rewrite already-closed rounds.
 
